@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'components/app_styles.dart';
+import 'data/recipe_data.dart';
+import 'models/recipe_models.dart';
+import 'my_recipe.dart';
 
 class AddRecipeScreen extends StatefulWidget {
   const AddRecipeScreen({super.key});
@@ -232,12 +235,99 @@ class _AddRecipeScreenState extends State<AddRecipeScreen> {
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
-                  onPressed: () {
-                    if (_formKey.currentState!.validate()) {
-                      // Aksi ketika tombol simpan diklik
-                      print("Resep berhasil disimpa n: ${_titleController.text}");
-                      Navigator.pop(context);
-                    }
+                  onPressed: () async {
+                    if (!_formKey.currentState!.validate()) return;
+
+                    final newRecipe = Recipe(
+                      id: 'my-pub-${DateTime.now().millisecondsSinceEpoch}',
+                      imageUrl: RecipeData.defaultRecipeImage,
+                      category: _selectedCategory!,
+                      title: _titleController.text.trim(),
+                      author: _authorController.text.trim(),
+                      isVerified: true,
+                      rating: '5.0',
+                      duration: _durationController.text.trim(),
+                      ingredientsCount: '8 Bahan',
+                      portions: _portionsController.text.trim(),
+                      description: _descriptionController.text.trim(),
+                      isMine: true,
+                      isPublished: true,
+                      isBookmarked: false,
+                      likesCount: 0,
+                      savesCount: 0,
+                    );
+
+                    RecipeData.addRecipe(newRecipe);
+
+                    // Munculkan popup berhasil disimpan
+                    await showDialog(
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (dialogContext) {
+                        return AlertDialog(
+                          backgroundColor: AppColors.hintWhite,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          title: Row(
+                            children: [
+                              const Icon(
+                                Icons.check_circle,
+                                color: AppColors.greenDark,
+                                size: 26,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'Resep Berhasil Disimpan!',
+                                  style: AppTextStyles.jakartaBold.copyWith(
+                                    fontSize: 16,
+                                    color: AppColors.darkCharcoal,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          content: Text(
+                            '"${newRecipe.title}" telah diterbitkan dan masuk ke daftar Resep Saya.',
+                            style: AppTextStyles.jakartaRegular.copyWith(
+                              fontSize: 13,
+                              color: AppColors.brownMuted,
+                            ),
+                          ),
+                          actions: [
+                            ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.redPrimary,
+                                foregroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              onPressed: () {
+                                Navigator.pop(dialogContext);
+                              },
+                              child: Text(
+                                'Lihat Resep Saya',
+                                style: AppTextStyles.jakartaSemiBold.copyWith(
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    );
+
+                    if (!context.mounted) return;
+
+                    // Langsung pindah ke halaman Resep Saya
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const ResepSayaScreen(),
+                      ),
+                    );
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.redPrimary,

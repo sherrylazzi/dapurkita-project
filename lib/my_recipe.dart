@@ -1,16 +1,13 @@
-
 import 'package:flutter/material.dart';
+import 'components/app_styles.dart';
 import 'components/top_navbar.dart';
 import 'components/bottom_navbar.dart';
+import 'data/recipe_data.dart';
+import 'models/recipe_models.dart';
 import 'dashboard.dart';
 import 'favorite.dart';
 import 'add_recipe_screen.dart';
 import 'profile.dart';
-
-const Color primaryRed = Color(0xFFA83211);
-const Color pageBackground = Color(0xFFFFF8F5);
-const Color darkText = Color(0xFF30231F);
-const Color mutedText = Color(0xFF927E75);
 
 class ResepSayaScreen extends StatefulWidget {
   const ResepSayaScreen({super.key});
@@ -26,94 +23,25 @@ class _ResepSayaScreenState extends State<ResepSayaScreen> {
   String _searchQuery = '';
   String _sortBy = 'Terbaru';
 
-  final List<_MyRecipe> _publishedRecipes = [
-    _MyRecipe(
-      title: 'Pepes Tahu Kemangi Wangi',
-      description: 'Harum kemangi dengan bumbu ulek medok',
-      image: 'https://images.unsplash.com/photo-1547592180-85f173990554?w=400',
-      duration: '35m',
-      saved: 32,
-      likes: 48,
-    ),
-    _MyRecipe(
-      title: 'Gulai Cumi Isi Tahu Telur',
-      description: 'Kuah kental gurih khas Minang otentik',
-      image: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400',
-      duration: '50m',
-      saved: 58,
-      likes: 64,
-    ),
-    _MyRecipe(
-      title: 'Nasi Goreng Spesial Kampung',
-      description: 'Nasi goreng dengan bumbu rempah pilihan',
-      image: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400',
-      duration: '25m',
-      saved: 24,
-      likes: 39,
-    ),
-    _MyRecipe(
-      title: 'Ayam Goreng Lengkuas',
-      description: 'Ayam gurih dengan taburan lengkuas renyah',
-      image: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=400',
-      duration: '40m',
-      saved: 42,
-      likes: 76,
-    ),
-    _MyRecipe(
-      title: 'Soto Betawi Kuah Susu',
-      description: 'Kuah creamy dengan daging sapi empuk',
-      image: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400',
-      duration: '90m',
-      saved: 51,
-      likes: 82,
-    ),
-    _MyRecipe(
-      title: 'Sayur Asem Segar',
-      description: 'Sayuran segar dengan kuah asam menyegarkan',
-      image: 'https://images.unsplash.com/photo-1547592180-85f173990554?w=400',
-      duration: '30m',
-      saved: 18,
-      likes: 27,
-    ),
-  ];
+  final TextEditingController _searchController = TextEditingController();
 
-  final List<_MyRecipe> _draftRecipes = [
-    _MyRecipe(
-      title: 'Resep Ayam Bakar Madu',
-      description: 'Resep ayam bakar dengan madu spesial',
-      image: 'https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=400',
-      duration: '45m',
-      saved: 0,
-      likes: 0,
-    ),
-    _MyRecipe(
-      title: 'Sup Ayam Sayuran',
-      description: 'Sup hangat dengan sayuran pilihan',
-      image: 'https://images.unsplash.com/photo-1547592180-85f173990554?w=400',
-      duration: '30m',
-      saved: 0,
-      likes: 0,
-    ),
-  ];
+  List<Recipe> get _publishedRecipes => RecipeData.getMyPublishedRecipes();
 
-  final TextEditingController _searchController =
-      TextEditingController();
+  List<Recipe> get _draftRecipes => RecipeData.getMyDraftRecipes();
 
-  List<_MyRecipe> get _currentRecipes {
-    final source = _selectedTab == 0
-        ? _publishedRecipes
-        : _draftRecipes;
+  List<Recipe> get _currentRecipes {
+    final source = _selectedTab == 0 ? _publishedRecipes : _draftRecipes;
 
     final filtered = source.where((recipe) {
       return recipe.title.toLowerCase().contains(
-            _searchQuery.toLowerCase(),
+            _searchQuery.trim().toLowerCase(),
           );
     }).toList();
 
     if (_sortBy == 'A-Z') {
       filtered.sort((a, b) => a.title.compareTo(b.title));
     } else if (_sortBy == 'Paling Disukai') {
-      filtered.sort((a, b) => b.likes.compareTo(a.likes));
+      filtered.sort((a, b) => b.likesCount.compareTo(a.likesCount));
     }
 
     return filtered;
@@ -129,7 +57,7 @@ class _ResepSayaScreenState extends State<ResepSayaScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: primaryRed,
+        backgroundColor: AppColors.redPrimary,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -140,22 +68,21 @@ class _ResepSayaScreenState extends State<ResepSayaScreen> {
     final recipes = _currentRecipes;
 
     return Scaffold(
-      backgroundColor: pageBackground,
+      backgroundColor: AppColors.hintWhite,
 
       // TOP NAVBAR
       appBar: const TopNavBar(),
 
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 20),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
             // =========================
             // PROFILE CARD
             // =========================
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(14),
               decoration: _cardDecoration(),
               child: Column(
                 children: [
@@ -163,76 +90,71 @@ class _ResepSayaScreenState extends State<ResepSayaScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const CircleAvatar(
-                        radius: 27,
+                        radius: 28,
                         backgroundImage: NetworkImage(
                           'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200',
                         ),
                       ),
-
-                      const SizedBox(width: 10),
-
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Anita Kusum',
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: darkText,
+                              style: AppTextStyles.liberationBold.copyWith(
+                                fontSize: 18,
+                                color: AppColors.darkCharcoal,
                               ),
                             ),
-
                             const SizedBox(height: 2),
-
-                            const Text(
+                            Text(
                               '@dapuranita',
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: mutedText,
+                              style: AppTextStyles.jakartaRegular.copyWith(
+                                fontSize: 12,
+                                color: AppColors.brownMuted,
                               ),
                             ),
-
-                            const SizedBox(height: 7),
-
+                            const SizedBox(height: 8),
                             Wrap(
-                              spacing: 5,
-                              children: const [
-                                _ProfileStat('8 Resep'),
-                                _ProfileStat('142 Disukai'),
-                                _ProfileStat('4 Draf'),
+                              spacing: 8,
+                              runSpacing: 4,
+                              children: [
+                                _ProfileStat(
+                                  '${_publishedRecipes.length + _draftRecipes.length} Resep',
+                                ),
+                                const _ProfileStat('142 Disukai'),
+                                _ProfileStat('${_draftRecipes.length} Draf'),
                               ],
                             ),
                           ],
                         ),
                       ),
-
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
+                          horizontal: 10,
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFBCEFC9),
+                          color: AppColors.greenMint,
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.verified,
-                              size: 11,
-                              color: Color(0xFF376C47),
+                              size: 13,
+                              color: AppColors.greenDark,
                             ),
-                            SizedBox(width: 3),
+                            const SizedBox(width: 4),
                             Text(
                               'Koki\nRumahan',
                               textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 8,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF376C47),
+                              style: AppTextStyles.jakartaSemiBold.copyWith(
+                                fontSize: 10,
+                                height: 1.2,
+                                color: AppColors.greenDark,
                               ),
                             ),
                           ],
@@ -240,37 +162,38 @@ class _ResepSayaScreenState extends State<ResepSayaScreen> {
                       ),
                     ],
                   ),
-
-                  const SizedBox(height: 15),
-
+                  const SizedBox(height: 14),
                   Row(
                     children: [
                       Expanded(
                         child: SizedBox(
-                          height: 38,
+                          height: 40,
                           child: ElevatedButton.icon(
-                            onPressed: () {
-                              Navigator.push(
+                            onPressed: () async {
+                              final result = await Navigator.push(
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) => const AddRecipeScreen(),
                                 ),
                               );
+                              if (result == true && mounted) {
+                                setState(() {});
+                              }
                             },
                             icon: const Icon(
                               Icons.add_circle_outline,
-                              size: 15,
+                              size: 16,
                             ),
-                            label: const Text(
+                            label: Text(
                               'Tulis Resep Baru',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
+                              style: AppTextStyles.jakartaSemiBold.copyWith(
+                                fontSize: 13,
+                                color: AppColors.pureWhite,
                               ),
                             ),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: primaryRed,
-                              foregroundColor: Colors.white,
+                              backgroundColor: AppColors.redPrimary,
+                              foregroundColor: AppColors.pureWhite,
                               elevation: 2,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(25),
@@ -279,14 +202,12 @@ class _ResepSayaScreenState extends State<ResepSayaScreen> {
                           ),
                         ),
                       ),
-
                       const SizedBox(width: 8),
-
                       Container(
-                        height: 38,
-                        width: 38,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFF9EAE4),
+                        height: 40,
+                        width: 40,
+                        decoration: BoxDecoration(
+                          color: AppColors.peachLight.withOpacity(0.45),
                           shape: BoxShape.circle,
                         ),
                         child: IconButton(
@@ -295,8 +216,8 @@ class _ResepSayaScreenState extends State<ResepSayaScreen> {
                           },
                           icon: const Icon(
                             Icons.tune,
-                            size: 17,
-                            color: primaryRed,
+                            size: 18,
+                            color: AppColors.redPrimary,
                           ),
                         ),
                       ),
@@ -306,34 +227,34 @@ class _ResepSayaScreenState extends State<ResepSayaScreen> {
               ),
             ),
 
-            const SizedBox(height: 11),
+            const SizedBox(height: 14),
 
             // =========================
             // TAB PUBLIKASI DAN DRAF
             // =========================
             Container(
-              padding: const EdgeInsets.all(3),
+              padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                color: const Color(0xFFF1E4DE),
+                color: AppColors.peachLight.withOpacity(0.5),
                 borderRadius: BorderRadius.circular(25),
               ),
               child: Row(
                 children: [
                   _buildTab(
                     'Dipublikasikan',
-                    '6',
+                    '${_publishedRecipes.length}',
                     0,
                   ),
                   _buildTab(
                     'Draf & Pribadi',
-                    '2',
+                    '${_draftRecipes.length}',
                     1,
                   ),
                 ],
               ),
             ),
 
-            const SizedBox(height: 10),
+            const SizedBox(height: 14),
 
             // =========================
             // SEARCH DAN SORT
@@ -342,12 +263,12 @@ class _ResepSayaScreenState extends State<ResepSayaScreen> {
               children: [
                 Expanded(
                   child: Container(
-                    height: 36,
+                    height: 42,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.pureWhite,
                       borderRadius: BorderRadius.circular(22),
                       border: Border.all(
-                        color: const Color(0xFFF1E4DE),
+                        color: AppColors.peachLight,
                       ),
                     ),
                     child: TextField(
@@ -357,29 +278,30 @@ class _ResepSayaScreenState extends State<ResepSayaScreen> {
                           _searchQuery = value;
                         });
                       },
-                      style: const TextStyle(fontSize: 10),
-                      decoration: const InputDecoration(
-                        prefixIcon: Icon(
+                      style: AppTextStyles.jakartaRegular.copyWith(
+                        fontSize: 13,
+                        color: AppColors.darkCharcoal,
+                      ),
+                      decoration: InputDecoration(
+                        prefixIcon: const Icon(
                           Icons.search,
-                          size: 16,
-                          color: mutedText,
+                          size: 18,
+                          color: AppColors.brownMuted,
                         ),
                         hintText: 'Cari resep saya...',
-                        hintStyle: TextStyle(
-                          fontSize: 10,
+                        hintStyle: AppTextStyles.jakartaRegular.copyWith(
+                          fontSize: 13,
                           color: Colors.grey,
                         ),
                         border: InputBorder.none,
-                        contentPadding: EdgeInsets.only(
-                          bottom: 10,
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 11,
                         ),
                       ),
                     ),
                   ),
                 ),
-
-                const SizedBox(width: 7),
-
+                const SizedBox(width: 8),
                 PopupMenuButton<String>(
                   onSelected: (value) {
                     setState(() {
@@ -387,41 +309,56 @@ class _ResepSayaScreenState extends State<ResepSayaScreen> {
                     });
                   },
                   itemBuilder: (context) => [
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'Terbaru',
-                      child: Text('Terbaru'),
+                      child: Text(
+                        'Terbaru',
+                        style: AppTextStyles.jakartaRegular.copyWith(
+                          fontSize: 13,
+                        ),
+                      ),
                     ),
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'A-Z',
-                      child: Text('A-Z'),
+                      child: Text(
+                        'A-Z',
+                        style: AppTextStyles.jakartaRegular.copyWith(
+                          fontSize: 13,
+                        ),
+                      ),
                     ),
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'Paling Disukai',
-                      child: Text('Paling Disukai'),
+                      child: Text(
+                        'Paling Disukai',
+                        style: AppTextStyles.jakartaRegular.copyWith(
+                          fontSize: 13,
+                        ),
+                      ),
                     ),
                   ],
                   child: Container(
-                    height: 36,
+                    height: 42,
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
+                      horizontal: 12,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8ECE6),
+                      color: AppColors.peachLight.withOpacity(0.45),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(
                       children: [
                         const Icon(
                           Icons.swap_vert,
-                          size: 14,
-                          color: mutedText,
+                          size: 16,
+                          color: AppColors.brownMuted,
                         ),
-                        const SizedBox(width: 3),
+                        const SizedBox(width: 4),
                         Text(
                           _sortBy,
-                          style: const TextStyle(
-                            fontSize: 9,
-                            color: darkText,
+                          style: AppTextStyles.jakartaSemiBold.copyWith(
+                            fontSize: 12,
+                            color: AppColors.darkCharcoal,
                           ),
                         ),
                       ],
@@ -431,18 +368,21 @@ class _ResepSayaScreenState extends State<ResepSayaScreen> {
               ],
             ),
 
-            const SizedBox(height: 11),
+            const SizedBox(height: 14),
 
             // =========================
             // DAFTAR RESEP
             // =========================
             if (recipes.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 40),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 40),
                 child: Center(
                   child: Text(
                     'Resep tidak ditemukan.',
-                    style: TextStyle(color: mutedText),
+                    style: AppTextStyles.jakartaRegular.copyWith(
+                      fontSize: 13,
+                      color: AppColors.brownMuted,
+                    ),
                   ),
                 ),
               )
@@ -456,14 +396,21 @@ class _ResepSayaScreenState extends State<ResepSayaScreen> {
 
       // FLOATING BUTTON
       floatingActionButton: FloatingActionButton(
-        backgroundColor: const Color(0xFFB94A23),
+        backgroundColor: AppColors.redPrimary,
         shape: const CircleBorder(),
-        child: const Icon(Icons.add, color: Colors.white, size: 28),
-        onPressed: () {
-          Navigator.push(
+        child: const Icon(
+          Icons.add,
+          color: AppColors.pureWhite,
+          size: 28,
+        ),
+        onPressed: () async {
+          final result = await Navigator.push(
             context,
             MaterialPageRoute(builder: (context) => const AddRecipeScreen()),
           );
+          if (result == true && mounted) {
+            setState(() {});
+          }
         },
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
@@ -520,9 +467,9 @@ class _ResepSayaScreenState extends State<ResepSayaScreen> {
           });
         },
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 9),
+          padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: selected ? Colors.white : Colors.transparent,
+            color: selected ? AppColors.pureWhite : Colors.transparent,
             borderRadius: BorderRadius.circular(22),
           ),
           child: Row(
@@ -530,31 +477,30 @@ class _ResepSayaScreenState extends State<ResepSayaScreen> {
             children: [
               Text(
                 title,
-                style: TextStyle(
-                  fontSize: 9,
-                  fontWeight: selected
-                      ? FontWeight.bold
-                      : FontWeight.normal,
-                  color: selected ? primaryRed : darkText,
+                style: AppTextStyles.jakartaSemiBold.copyWith(
+                  fontSize: 12,
+                  color: selected
+                      ? AppColors.redPrimary
+                      : AppColors.darkCharcoal,
                 ),
               ),
-              const SizedBox(width: 5),
+              const SizedBox(width: 6),
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 5,
+                  horizontal: 7,
                   vertical: 2,
                 ),
                 decoration: BoxDecoration(
                   color: selected
-                      ? const Color(0xFFFFE2D8)
-                      : const Color(0xFFE7D8D0),
+                      ? AppColors.redSoft
+                      : AppColors.peachLight.withOpacity(0.6),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
                   count,
-                  style: const TextStyle(
-                    fontSize: 8,
-                    color: primaryRed,
+                  style: AppTextStyles.jakartaSemiBold.copyWith(
+                    fontSize: 11,
+                    color: AppColors.redPrimary,
                   ),
                 ),
               ),
@@ -568,10 +514,12 @@ class _ResepSayaScreenState extends State<ResepSayaScreen> {
   // =========================
   // RECIPE CARD
   // =========================
-  Widget _buildRecipeCard(_MyRecipe recipe) {
+  Widget _buildRecipeCard(Recipe recipe) {
+    final isPublished = recipe.isPublished;
+
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(9),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
       decoration: _cardDecoration(),
       child: Column(
         children: [
@@ -580,27 +528,28 @@ class _ResepSayaScreenState extends State<ResepSayaScreen> {
             children: [
               // GAMBAR
               ClipRRect(
-                borderRadius: BorderRadius.circular(9),
+                borderRadius: BorderRadius.circular(10),
                 child: Image.network(
-                  recipe.image,
-                  width: 61,
-                  height: 61,
+                  recipe.imageUrl.isNotEmpty
+                      ? recipe.imageUrl
+                      : RecipeData.defaultRecipeImage,
+                  width: 68,
+                  height: 68,
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stack) {
                     return Container(
-                      width: 61,
-                      height: 61,
-                      color: const Color(0xFFF1E4DE),
+                      width: 68,
+                      height: 68,
+                      color: AppColors.peachLight.withOpacity(0.5),
                       child: const Icon(
                         Icons.restaurant,
-                        color: primaryRed,
+                        color: AppColors.redPrimary,
                       ),
                     );
                   },
                 ),
               ),
-
-              const SizedBox(width: 9),
+              const SizedBox(width: 10),
 
               // INFORMASI RESEP
               Expanded(
@@ -609,80 +558,72 @@ class _ResepSayaScreenState extends State<ResepSayaScreen> {
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
+                        horizontal: 8,
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: _selectedTab == 0
-                            ? const Color(0xFFBCEFC9)
-                            : const Color(0xFFFFE5C8),
+                        color: isPublished
+                            ? AppColors.greenMint
+                            : AppColors.peachLight,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        _selectedTab == 0 ? '● Publik' : '● Draf',
-                        style: TextStyle(
-                          fontSize: 8,
-                          color: _selectedTab == 0
-                              ? const Color(0xFF376C47)
-                              : primaryRed,
-                          fontWeight: FontWeight.w600,
+                        isPublished ? '● Publik' : '● Draf',
+                        style: AppTextStyles.jakartaSemiBold.copyWith(
+                          fontSize: 10,
+                          color: isPublished
+                              ? AppColors.greenDark
+                              : AppColors.redPrimary,
                         ),
                       ),
                     ),
-
-                    const SizedBox(height: 5),
-
+                    const SizedBox(height: 6),
                     Text(
                       recipe.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: darkText,
+                      style: AppTextStyles.liberationBold.copyWith(
+                        fontSize: 15,
+                        color: AppColors.darkCharcoal,
                       ),
                     ),
-
                     const SizedBox(height: 3),
-
                     Text(
                       recipe.description,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 9,
-                        color: mutedText,
-                        height: 1.3,
+                      style: AppTextStyles.jakartaRegular.copyWith(
+                        fontSize: 12,
+                        color: AppColors.brownMuted,
+                        height: 1.35,
                       ),
                     ),
-
-                    const SizedBox(height: 5),
-
+                    const SizedBox(height: 6),
                     Row(
                       children: [
                         const Icon(
                           Icons.bookmark,
-                          size: 10,
-                          color: primaryRed,
+                          size: 13,
+                          color: AppColors.redPrimary,
                         ),
                         Text(
-                          ' ${recipe.saved} Disimpan',
-                          style: const TextStyle(
-                            fontSize: 8,
-                            color: primaryRed,
+                          ' ${recipe.savesCount} Disimpan',
+                          style: AppTextStyles.jakartaRegular.copyWith(
+                            fontSize: 11,
+                            color: AppColors.redPrimary,
                           ),
                         ),
-                        const SizedBox(width: 5),
+                        const SizedBox(width: 10),
                         const Icon(
                           Icons.favorite,
-                          size: 10,
-                          color: Color(0xFFDB9B36),
+                          size: 13,
+                          color: AppColors.goldBrown,
                         ),
                         Text(
-                          ' ${recipe.likes} Suka',
-                          style: const TextStyle(
-                            fontSize: 8,
-                            color: Color(0xFF9B6D25),
+                          ' ${recipe.likesCount} Suka',
+                          style: AppTextStyles.jakartaRegular.copyWith(
+                            fontSize: 11,
+                            color: AppColors.goldBrown,
                           ),
                         ),
                       ],
@@ -694,41 +635,48 @@ class _ResepSayaScreenState extends State<ResepSayaScreen> {
               // MENU TITIK TIGA
               PopupMenuButton<String>(
                 padding: EdgeInsets.zero,
-                iconSize: 17,
+                iconSize: 18,
                 icon: const Icon(
                   Icons.more_vert,
-                  color: mutedText,
+                  color: AppColors.brownMuted,
                 ),
                 onSelected: (value) {
                   _showMessage('$value: ${recipe.title}');
                 },
-                itemBuilder: (context) => const [
+                itemBuilder: (context) => [
                   PopupMenuItem(
                     value: 'Edit resep',
-                    child: Text('Edit resep'),
+                    child: Text(
+                      'Edit resep',
+                      style: AppTextStyles.jakartaRegular.copyWith(fontSize: 13),
+                    ),
                   ),
                   PopupMenuItem(
                     value: 'Hapus resep',
-                    child: Text('Hapus resep'),
+                    child: Text(
+                      'Hapus resep',
+                      style: AppTextStyles.jakartaRegular.copyWith(fontSize: 13),
+                    ),
                   ),
                   PopupMenuItem(
                     value: 'Bagikan',
-                    child: Text('Bagikan'),
+                    child: Text(
+                      'Bagikan',
+                      style: AppTextStyles.jakartaRegular.copyWith(fontSize: 13),
+                    ),
                   ),
                 ],
               ),
             ],
           ),
-
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
 
           // GARIS PEMISAH
           Container(
             height: 1,
-            color: const Color(0xFFF4E9E3),
+            color: AppColors.peachLight.withOpacity(0.5),
           ),
-
-          const SizedBox(height: 7),
+          const SizedBox(height: 8),
 
           // TOMBOL BAWAH
           Row(
@@ -737,88 +685,78 @@ class _ResepSayaScreenState extends State<ResepSayaScreen> {
                 child: Row(
                   children: [
                     SizedBox(
-                      height: 29,
+                      height: 32,
                       child: OutlinedButton.icon(
                         onPressed: () {
-                          _showMessage(
-                            'Edit ${recipe.title}',
-                          );
+                          _showMessage('Edit ${recipe.title}');
                         },
                         icon: const Icon(
                           Icons.edit,
-                          size: 11,
+                          size: 13,
                         ),
-                        label: const Text(
+                        label: Text(
                           'Edit Resep',
-                          style: TextStyle(fontSize: 9),
+                          style: AppTextStyles.jakartaSemiBold.copyWith(
+                            fontSize: 11,
+                            color: AppColors.redPrimary,
+                          ),
                         ),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: primaryRed,
-                          backgroundColor: const Color(0xFFFFF2ED),
+                          foregroundColor: AppColors.redPrimary,
+                          backgroundColor: AppColors.redSoft.withOpacity(0.45),
                           side: BorderSide.none,
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
+                            horizontal: 12,
                           ),
                         ),
                       ),
                     ),
-
-                    const SizedBox(width: 5),
-
+                    const SizedBox(width: 6),
                     Container(
-                      height: 29,
-                      width: 29,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFF8ECE6),
+                      height: 32,
+                      width: 32,
+                      decoration: BoxDecoration(
+                        color: AppColors.peachLight.withOpacity(0.45),
                         shape: BoxShape.circle,
                       ),
                       child: IconButton(
                         padding: EdgeInsets.zero,
                         onPressed: () {
-                          _showMessage(
-                            'Bagikan ${recipe.title}',
-                          );
+                          _showMessage('Bagikan ${recipe.title}');
                         },
                         icon: const Icon(
                           Icons.share,
-                          size: 13,
-                          color: mutedText,
+                          size: 14,
+                          color: AppColors.brownMuted,
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-
-              const Text(
-                'Visibilitas',
-                style: TextStyle(
-                  fontSize: 8,
-                  color: mutedText,
+              Text(
+                'Publikasi',
+                style: AppTextStyles.jakartaRegular.copyWith(
+                  fontSize: 11,
+                  color: AppColors.brownMuted,
                 ),
               ),
-
-              const SizedBox(width: 3),
-
+              const SizedBox(width: 4),
               SizedBox(
-                height: 27,
-                width: 39,
+                height: 28,
+                width: 42,
                 child: FittedBox(
                   fit: BoxFit.contain,
                   child: Switch(
-                    value: recipe.isVisible,
+                    value: recipe.isPublished,
                     thumbColor: MaterialStateProperty.resolveWith<Color>((states) {
-                      if (states.contains(MaterialState.selected)) {
-                        return Colors.white; // Warna thumb saat aktif
-                      }
-                      return Colors.white; // Warna thumb saat tidak aktif
+                      return AppColors.pureWhite;
                     }),
-                    // Menggunakan activeTrackColor dan inactiveTrackColor yang sudah benar
-                    activeTrackColor: const Color(0xFF467C53),
+                    activeTrackColor: AppColors.greenSage,
                     inactiveTrackColor: Colors.grey.shade300,
                     onChanged: (value) {
                       setState(() {
-                        recipe.isVisible = value;
+                        recipe.isPublished = value;
                       });
                     },
                   ),
@@ -836,11 +774,11 @@ class _ResepSayaScreenState extends State<ResepSayaScreen> {
   // =========================
   BoxDecoration _cardDecoration() {
     return BoxDecoration(
-      color: Colors.white,
+      color: AppColors.pureWhite,
       borderRadius: BorderRadius.circular(14),
       boxShadow: [
         BoxShadow(
-          color: Colors.brown.withOpacity(0.06),
+          color: AppColors.brownMuted.withOpacity(0.06),
           blurRadius: 9,
           offset: const Offset(0, 3),
         ),
@@ -864,42 +802,18 @@ class _ProfileStat extends StatelessWidget {
       children: [
         const Icon(
           Icons.circle,
-          size: 4,
-          color: Color(0xFF3A6848),
+          size: 5,
+          color: AppColors.greenDark,
         ),
-        const SizedBox(width: 3),
+        const SizedBox(width: 4),
         Text(
           label,
-          style: const TextStyle(
-            fontSize: 8,
-            color: Color(0xFF765D52),
+          style: AppTextStyles.jakartaRegular.copyWith(
+            fontSize: 11,
+            color: AppColors.brownMuted,
           ),
         ),
       ],
     );
   }
-}
-
-// =========================
-// MODEL RESEP SAYA
-// =========================
-class _MyRecipe {
-  final String title;
-  final String description;
-  final String image;
-  final String duration;
-  final int saved;
-  final int likes;
-
-  bool isVisible;
-
-  _MyRecipe({
-    required this.title,
-    required this.description,
-    required this.image,
-    required this.duration,
-    required this.saved,
-    required this.likes,
-    this.isVisible = true,
-  });
 }
